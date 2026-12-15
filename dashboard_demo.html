@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preços de Combustível — Evolução Semanal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--c:#fff;--t:#1c2330;--m:#677084;--b:#e3e6ec;--up:#c0392b;--dn:#1e8a4c}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--c:#1b2029;--t:#e8ecf3;--m:#97a0b3;--b:#2a3140;--up:#ff7a6b;--dn:#4cc98a}}
+body{margin:0;padding:24px;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--m);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px}
+.card .n{color:var(--m);font-size:13px}.card .v{font-size:26px;font-weight:600;margin:4px 0}
+.up{color:var(--up)}.dn{color:var(--dn)}.small{font-size:12px;color:var(--m)}
+.box{position:relative;height:340px}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--b);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--m);font-weight:500}
+</style>
+</head>
+<body>
+<h1>Preços de Combustível — Evolução Semanal</h1>
+<div class="sub">Média nacional dos preços afixados nos postos (Portugal continental) · Fonte: DGEG · Atualizado: <span id="ger"></span></div>
+<div class="grid" id="kpis"></div>
+<div class="card"><div class="box"><canvas id="graf"></canvas></div></div>
+<div class="card" style="margin-top:16px"><div class="wrap"><table id="tab"></table></div></div>
+<script>
+const D={"gerado": "11/12/2026 18:08", "semanas": [{"semana": "2026-S38", "comb": "Gasolina simples 95", "dias": 3, "media": 1.9168, "min": 1.76, "max": 2.144}, {"semana": "2026-S38", "comb": "Gasolina simples 98", "dias": 3, "media": 2.0719, "min": 1.918, "max": 2.294}, {"semana": "2026-S38", "comb": "Gasóleo especial", "dias": 3, "media": 2.0137, "min": 1.863, "max": 2.235}, {"semana": "2026-S38", "comb": "Gasóleo simples", "dias": 3, "media": 1.9465, "min": 1.792, "max": 2.169}, {"semana": "2026-S39", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9094, "min": 1.754, "max": 2.135}, {"semana": "2026-S39", "comb": "Gasolina simples 98", "dias": 7, "media": 2.0637, "min": 1.91, "max": 2.287}, {"semana": "2026-S39", "comb": "Gasóleo especial", "dias": 7, "media": 2.0183, "min": 1.861, "max": 2.249}, {"semana": "2026-S39", "comb": "Gasóleo simples", "dias": 7, "media": 1.9475, "min": 1.792, "max": 2.175}, {"semana": "2026-S40", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9221, "min": 1.762, "max": 2.155}, {"semana": "2026-S40", "comb": "Gasolina simples 98", "dias": 7, "media": 2.0746, "min": 1.919, "max": 2.305}, {"semana": "2026-S40", "comb": "Gasóleo especial", "dias": 7, "media": 2.013, "min": 1.858, "max": 2.238}, {"semana": "2026-S40", "comb": "Gasóleo simples", "dias": 7, "media": 1.9505, "min": 1.795, "max": 2.175}, {"semana": "2026-S41", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9246, "min": 1.769, "max": 2.155}, {"semana": "2026-S41", "comb": "Gasolina simples 98", "dias": 7, "media": 2.0965, "min": 1.937, "max": 2.329}, {"semana": "2026-S41", "comb": "Gasóleo especial", "dias": 7, "media": 2.0273, "min": 1.87, "max": 2.254}, {"semana": "2026-S41", "comb": "Gasóleo simples", "dias": 7, "media": 1.9515, "min": 1.791, "max": 2.179}, {"semana": "2026-S42", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9274, "min": 1.766, "max": 2.157}, {"semana": "2026-S42", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1052, "min": 1.951, "max": 2.33}, {"semana": "2026-S42", "comb": "Gasóleo especial", "dias": 7, "media": 2.0383, "min": 1.883, "max": 2.264}, {"semana": "2026-S42", "comb": "Gasóleo simples", "dias": 7, "media": 1.9456, "min": 1.791, "max": 2.172}, {"semana": "2026-S43", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9149, "min": 1.758, "max": 2.147}, {"semana": "2026-S43", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1071, "min": 1.95, "max": 2.336}, {"semana": "2026-S43", "comb": "Gasóleo especial", "dias": 7, "media": 2.0235, "min": 1.864, "max": 2.256}, {"semana": "2026-S43", "comb": "Gasóleo simples", "dias": 7, "media": 1.9389, "min": 1.786, "max": 2.164}, {"semana": "2026-S44", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9215, "min": 1.765, "max": 2.15}, {"semana": "2026-S44", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1147, "min": 1.949, "max": 2.349}, {"semana": "2026-S44", "comb": "Gasóleo especial", "dias": 7, "media": 2.0238, "min": 1.866, "max": 2.25}, {"semana": "2026-S44", "comb": "Gasóleo simples", "dias": 7, "media": 1.9332, "min": 1.778, "max": 2.158}, {"semana": "2026-S45", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9352, "min": 1.775, "max": 2.166}, {"semana": "2026-S45", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1413, "min": 1.976, "max": 2.378}, {"semana": "2026-S45", "comb": "Gasóleo especial", "dias": 7, "media": 2.0251, "min": 1.871, "max": 2.247}, {"semana": "2026-S45", "comb": "Gasóleo simples", "dias": 7, "media": 1.9406, "min": 1.777, "max": 2.168}, {"semana": "2026-S46", "comb": "Gasolina simples 95", "dias": 7, "media": 1.965, "min": 1.8, "max": 2.196}, {"semana": "2026-S46", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1587, "min": 2.003, "max": 2.384}, {"semana": "2026-S46", "comb": "Gasóleo especial", "dias": 7, "media": 2.0438, "min": 1.883, "max": 2.277}, {"semana": "2026-S46", "comb": "Gasóleo simples", "dias": 7, "media": 1.9389, "min": 1.781, "max": 2.165}, {"semana": "2026-S47", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9681, "min": 1.813, "max": 2.192}, {"semana": "2026-S47", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1747, "min": 2.012, "max": 2.401}, {"semana": "2026-S47", "comb": "Gasóleo especial", "dias": 7, "media": 2.0576, "min": 1.904, "max": 2.283}, {"semana": "2026-S47", "comb": "Gasóleo simples", "dias": 7, "media": 1.9318, "min": 1.775, "max": 2.157}, {"semana": "2026-S48", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9726, "min": 1.807, "max": 2.209}, {"semana": "2026-S48", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1854, "min": 2.03, "max": 2.414}, {"semana": "2026-S48", "comb": "Gasóleo especial", "dias": 7, "media": 2.0756, "min": 1.916, "max": 2.311}, {"semana": "2026-S48", "comb": "Gasóleo simples", "dias": 7, "media": 1.934, "min": 1.779, "max": 2.161}, {"semana": "2026-S49", "comb": "Gasolina simples 95", "dias": 7, "media": 1.9935, "min": 1.832, "max": 2.225}, {"semana": "2026-S49", "comb": "Gasolina simples 98", "dias": 7, "media": 2.1915, "min": 2.032, "max": 2.421}, {"semana": "2026-S49", "comb": "Gasóleo especial", "dias": 7, "media": 2.1037, "min": 1.941, "max": 2.33}, {"semana": "2026-S49", "comb": "Gasóleo simples", "dias": 7, "media": 1.9274, "min": 1.77, "max": 2.155}, {"semana": "2026-S50", "comb": "Gasolina simples 95", "dias": 5, "media": 1.9878, "min": 1.831, "max": 2.217}, {"semana": "2026-S50", "comb": "Gasolina simples 98", "dias": 5, "media": 2.192, "min": 2.037, "max": 2.419}, {"semana": "2026-S50", "comb": "Gasóleo especial", "dias": 5, "media": 2.1187, "min": 1.958, "max": 2.353}, {"semana": "2026-S50", "comb": "Gasóleo simples", "dias": 5, "media": 1.9256, "min": 1.772, "max": 2.152}]};
+const cores=["#2563eb","#e67e22","#16a085","#8e44ad"];
+const eur=v=>v==null?"—":v.toFixed(3).replace(".",",")+" €";
+const pc=(a,b)=>(a==null||!b)?null:(a-b)/b*100;
+const dl=p=>p==null?"—":`<span class="${p>0?'up':p<0?'dn':''}">${p>0?'▲':p<0?'▼':'■'} ${Math.abs(p).toFixed(1).replace(".",",")}%</span>`;
+const sem=[...new Set(D.semanas.map(r=>r.semana))].sort();
+const combs=[...new Set(D.semanas.map(r=>r.comb))];
+const ser=c=>sem.map(s=>(D.semanas.find(r=>r.comb===c&&r.semana===s)||{}).media??null);
+document.getElementById("ger").textContent=D.gerado;
+
+document.getElementById("kpis").innerHTML=combs.map(c=>{
+  const s=ser(c),i=s.length-1;
+  return `<div class="card"><div class="n">${c}</div><div class="v">${eur(s[i])}</div>
+  <div class="small">vs semana anterior ${dl(pc(s[i],s[i-1]))}</div>
+  <div class="small">vs há 4 semanas ${dl(pc(s[i],s[i-4]))}</div></div>`}).join("");
+
+new Chart(document.getElementById("graf"),{type:"line",
+  data:{labels:sem,datasets:combs.map((c,k)=>({label:c,data:ser(c),borderColor:cores[k%4],
+    backgroundColor:cores[k%4],tension:.25,pointRadius:3,spanGaps:true}))},
+  options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    scales:{y:{ticks:{callback:v=>v.toFixed(2)+" €"}}},
+    plugins:{tooltip:{callbacks:{label:t=>`${t.dataset.label}: ${eur(t.parsed.y)}`}}}}});
+
+const cab=`<tr><th>Semana</th>${combs.map(c=>`<th>${c}</th><th>Δ sem.</th>`).join("")}<th>Dias</th></tr>`;
+const linhas=sem.map((s,i)=>{
+  const dias=Math.max(...D.semanas.filter(r=>r.semana===s).map(r=>r.dias));
+  return `<tr><td>${s}</td>${combs.map(c=>{const a=ser(c);return `<td>${eur(a[i])}</td><td>${dl(pc(a[i],a[i-1]))}</td>`}).join("")}<td>${dias}</td></tr>`}).reverse();
+document.getElementById("tab").innerHTML=cab+linhas.join("");
+</script>
+</body>
+</html>

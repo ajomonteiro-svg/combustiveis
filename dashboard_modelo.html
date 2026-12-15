@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preços de Combustível — Evolução Semanal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--c:#fff;--t:#1c2330;--m:#677084;--b:#e3e6ec;--up:#c0392b;--dn:#1e8a4c}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--c:#1b2029;--t:#e8ecf3;--m:#97a0b3;--b:#2a3140;--up:#ff7a6b;--dn:#4cc98a}}
+body{margin:0;padding:24px;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--m);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px}
+.card .n{color:var(--m);font-size:13px}.card .v{font-size:26px;font-weight:600;margin:4px 0}
+.up{color:var(--up)}.dn{color:var(--dn)}.small{font-size:12px;color:var(--m)}
+.box{position:relative;height:340px}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--b);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--m);font-weight:500}
+</style>
+</head>
+<body>
+<h1>Preços de Combustível — Evolução Semanal</h1>
+<div class="sub">Média nacional dos preços afixados nos postos (Portugal continental) · Fonte: DGEG · Atualizado: <span id="ger"></span></div>
+<div class="grid" id="kpis"></div>
+<div class="card"><div class="box"><canvas id="graf"></canvas></div></div>
+<div class="card" style="margin-top:16px"><div class="wrap"><table id="tab"></table></div></div>
+<script>
+const D=__DADOS__;
+const cores=["#2563eb","#e67e22","#16a085","#8e44ad"];
+const eur=v=>v==null?"—":v.toFixed(3).replace(".",",")+" €";
+const pc=(a,b)=>(a==null||!b)?null:(a-b)/b*100;
+const dl=p=>p==null?"—":`<span class="${p>0?'up':p<0?'dn':''}">${p>0?'▲':p<0?'▼':'■'} ${Math.abs(p).toFixed(1).replace(".",",")}%</span>`;
+const sem=[...new Set(D.semanas.map(r=>r.semana))].sort();
+const combs=[...new Set(D.semanas.map(r=>r.comb))];
+const ser=c=>sem.map(s=>(D.semanas.find(r=>r.comb===c&&r.semana===s)||{}).media??null);
+document.getElementById("ger").textContent=D.gerado;
+
+document.getElementById("kpis").innerHTML=combs.map(c=>{
+  const s=ser(c),i=s.length-1;
+  return `<div class="card"><div class="n">${c}</div><div class="v">${eur(s[i])}</div>
+  <div class="small">vs semana anterior ${dl(pc(s[i],s[i-1]))}</div>
+  <div class="small">vs há 4 semanas ${dl(pc(s[i],s[i-4]))}</div></div>`}).join("");
+
+new Chart(document.getElementById("graf"),{type:"line",
+  data:{labels:sem,datasets:combs.map((c,k)=>({label:c,data:ser(c),borderColor:cores[k%4],
+    backgroundColor:cores[k%4],tension:.25,pointRadius:3,spanGaps:true}))},
+  options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    scales:{y:{ticks:{callback:v=>v.toFixed(2)+" €"}}},
+    plugins:{tooltip:{callbacks:{label:t=>`${t.dataset.label}: ${eur(t.parsed.y)}`}}}}});
+
+const cab=`<tr><th>Semana</th>${combs.map(c=>`<th>${c}</th><th>Δ sem.</th>`).join("")}<th>Dias</th></tr>`;
+const linhas=sem.map((s,i)=>{
+  const dias=Math.max(...D.semanas.filter(r=>r.semana===s).map(r=>r.dias));
+  return `<tr><td>${s}</td>${combs.map(c=>{const a=ser(c);return `<td>${eur(a[i])}</td><td>${dl(pc(a[i],a[i-1]))}</td>`}).join("")}<td>${dias}</td></tr>`}).reverse();
+document.getElementById("tab").innerHTML=cab+linhas.join("");
+</script>
+</body>
+</html>
